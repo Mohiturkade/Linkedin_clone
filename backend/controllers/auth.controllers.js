@@ -16,8 +16,10 @@ const signUp = async (req, res) => {
       return res.status(400).json({ message: "Username already exist !" });
     }
 
-    if(password.length<8){
-     return res.status(400).json({message:"Password must contain atleast 8 characters"})
+    if (password.length < 8) {
+      return res
+        .status(400)
+        .json({ message: "Password must contain atleast 8 characters" });
     }
 
     let hashedPassword = await bcrypt.hash(password, 10);
@@ -78,4 +80,13 @@ const login = async (req, res) => {
   }
 };
 
-export { signUp, login };
+const logout = async (req, res) => {
+  try {
+    res.clearCookie("token");
+    return res.status(200).json({ message: "Logout user succesfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+export { signUp, login, logout };
