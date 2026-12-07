@@ -39,7 +39,7 @@ const userSchema =new mongoose.Schema({
         {
             college: {type:String},
             degree :{type:String},
-            fielOfStudy :{type:String},
+            fieldOfStudy :{type:String},
         }
       ],
       location:{
@@ -60,7 +60,7 @@ const userSchema =new mongoose.Schema({
       ],
       connection:[
         {type:mongoose.Schema.Types.ObjectId,
-            ref: User
+            ref: "User",
         }
       ]
 
@@ -69,4 +69,4 @@ const userSchema =new mongoose.Schema({
 }, {timeseries:true})
 
 const User = mongoose.model("User", userSchema);
-export default User``````
+export default User
