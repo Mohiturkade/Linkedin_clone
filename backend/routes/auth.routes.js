@@ -7,6 +7,6 @@ authRouter.post("/signup", signUp);
 
 authRouter.post("/login", login);
 
-authRouter.post("/logout", logout);
+authRouter.get("/logout", logout);
 
 export default authRouter;

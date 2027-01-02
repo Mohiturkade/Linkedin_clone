@@ -3,22 +3,23 @@ import logo from "../assets/logo.svg";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authDataContext } from "../context/AuthContext";
+import { UserDataContext } from "../context/UserContext";
 import axios from "axios";
 
-function Signup() {
-  const [show, setShow] = useState("hidden");
+function Login() {
+  const [show, setShow] = useState(false);
   let { serverUrl } = useContext(authDataContext);
   let navigate = useNavigate();
-  
+
   let [email, setEmail] = useState("");
   let [password, setPassword] = useState("");
   let [loading, setLoading] = useState(false);
-  let [err , setErr] = useState("");
-
+  let [err, setErr] = useState("");
+  let {userData , setUserData} = useContext(UserDataContext);
 
   const handleSignIn = async (e) => {
     e.preventDefault();
-    setLoading(true)
+    setLoading(true);
     try {
       let result = await axios.post(
         serverUrl + "/api/auth/login",
@@ -29,15 +30,22 @@ function Signup() {
         { withCredentials: true },
       );
 
+      setUserData(result.data);
+
+      navigate("/");
+
       console.log(result);
-      setLoading(false)
-    
+      setLoading(false);
+
       setEmail("");
       setPassword("");
-      setErr("")
+      setErr("");
     } catch (error) {
-      setErr(error.response.data.message)
-      setLoading(false)
+      console.log(error.response.data.message);
+      setErr(error.response?.data?.message ||
+      error.message ||
+      "Something went wrong");
+      setLoading(false);
     }
   };
   return (
@@ -52,7 +60,7 @@ function Signup() {
         onSubmit={handleSignIn}
       >
         <h1 className="text-gray-800 text-[30px] font-semibold">Sign In</h1>
-  
+
         <input
           type="email"
           placeholder="Email"
@@ -73,19 +81,18 @@ function Signup() {
             onClick={() => setShow(show === "hidden" ? "show" : "hidden")}
             className="absolute right-[10px] top-[10px] font-semibold text-[#0a66c2]  cursor-pointer"
           >
-            {show === "hidden" ? "show" : "hidden"}
+            {show? "show" : "hidden"}
           </span>
         </div>
 
-        {err && <p className="text-center text-red-600">*{err}</p>} 
+        {err && <p className="text-center text-red-600">*{err}</p>}
 
         <button
           className="w-[100%] h-[50px] rounded-full bg-[#0a66c2] mt-[40px] text-white"
           type="submit"
-          disabled= {loading}
+          disabled={loading}
         >
-          {loading? "Loading..." : "Sign In" }
-          
+          {loading ? "Loading..." : "Sign In"}
         </button>
         <p className="text-center cursor-pointer ">
           Don't have an account ?{" "}
@@ -98,4 +105,4 @@ function Signup() {
   );
 }
 
-export default Signup;
+export default Login;

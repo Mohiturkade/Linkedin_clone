@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authDataContext } from "../context/AuthContext";
 import axios from "axios";
+import { UserDataContext } from "../context/UserContext";
 
 function Signup() {
-  const [show, setShow] = useState("hidden");
+  const [show, setShow] = useState(false);
   let { serverUrl } = useContext(authDataContext);
   let navigate = useNavigate();
   let [firstName, setFirstName] = useState("");
@@ -15,12 +16,12 @@ function Signup() {
   let [email, setEmail] = useState("");
   let [password, setPassword] = useState("");
   let [loading, setLoading] = useState(false);
-  let [err , setErr] = useState("");
-
+  let [err, setErr] = useState("");
+  let { userData, setUserData } = useContext(UserDataContext);
 
   const handleSignUp = async (e) => {
     e.preventDefault();
-    setLoading(true)
+    setLoading(true);
     try {
       let result = await axios.post(
         serverUrl + "/api/auth/signup",
@@ -34,17 +35,20 @@ function Signup() {
         { withCredentials: true },
       );
       console.log(result);
-      setLoading(false)
+      setUserData(result.data);
+      navigate("/");
+      setLoading(false);
       setFirstName("");
       setLastName("");
       setUserName("");
       setEmail("");
       setPassword("");
-      setErr("")
+      setErr("");
     } catch (error) {
-      setErr(error.response.data.message)
-      setLoading(false)
+      setErr(error.response.data.message);
+      setLoading(false);
     }
+
   };
   return (
     <div className="w-full h-screen bg-[white] flex flex-col items-center  justify-start gap-[10px]">
@@ -89,7 +93,7 @@ function Signup() {
 
         <div className="w-[100%] h-[50px] border-2 border-gray-600 text-gray-800 text-[18px] rounded-md relative">
           <input
-            type={show === "hidden" ? "text" : "password"}
+            type={show ? "text" : "password"}
             placeholder="Password"
             required
             className="w-full h-full  border-none border-gray-600 text-gray-800 text-[18px] px-[20px] py[10px] rounded-md"
@@ -103,15 +107,14 @@ function Signup() {
           </span>
         </div>
 
-        {err && <p className="text-center text-red-600">*{err}</p>} 
+        {err && <p className="text-center text-red-600">*{err}</p>}
 
         <button
           className="w-[100%] h-[50px] rounded-full bg-[#0a66c2] mt-[40px] text-white"
           type="submit"
-          disabled= {loading}
+          disabled={loading}
         >
-          {loading? "Loading..." : "Sign Up" }
-          
+          {loading ? "Loading..." : "Sign Up"}
         </button>
         <p className="text-center cursor-pointer ">
           Already have an account ?{" "}
